@@ -1,0 +1,75 @@
+import { headers } from "next/headers";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { PhoneLinkForm, SignOutButton } from "@/components/account-actions";
+import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+import { normalizePhone } from "@/lib/phone";
+
+export default async function AccountPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/login");
+  const result = await getDb().query<{
+    phone_number: string;
+    verified_at: Date | null;
+  }>("SELECT phone_number, verified_at FROM phone_links WHERE user_id = $1", [
+    session.user.id,
+  ]);
+  const link = result.rows[0];
+  const bot = normalizePhone(process.env.WHATSAPP_BOT_NUMBER ?? "");
+
+  return (
+    <main className="mx-auto min-h-screen max-w-2xl px-6 py-9 md:py-14">
+      <header className="flex items-center justify-between">
+        <Link href="/" className="text-xl font-bold">
+          Save Bot
+        </Link>
+        <SignOutButton />
+      </header>
+      <div className="mt-20">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d9276]">
+          Your account
+        </p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+          Hi, {session.user.name}.
+        </h1>
+        <p className="mt-3 text-sm text-[#718579]">{session.user.email}</p>
+      </div>
+      <section className="mt-12 border-t border-[#dce8dc] pt-8">
+        <h2 className="text-2xl font-semibold tracking-tight">
+          WhatsApp number
+        </h2>
+        {link?.verified_at ? (
+          <div className="mt-6">
+            <p className="text-sm text-[#617b68]">
+              Connected:{" "}
+              <strong className="text-[#183b30]">+{link.phone_number}</strong>
+            </p>
+            <p className="mt-3 text-sm text-[#617b68]">
+              Send a public video link to Save Bot to get the file back.
+            </p>
+            {bot && (
+              <Button asChild className="mt-6">
+                <Link
+                  href={`https://wa.me/${bot}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open WhatsApp
+                </Link>
+              </Button>
+            )}
+          </div>
+        ) : (
+          <>
+            <p className="mt-3 text-sm text-[#617b68]">
+              Connect your invited number before using the bot.
+            </p>
+            <PhoneLinkForm />
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
