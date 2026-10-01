@@ -38,7 +38,7 @@ export function WhatsAppDemo() {
             <Download size={18} />
           </span>
           <div>
-            <p className="text-sm font-bold">Save Bot</p>
+            <p className="text-sm font-bold">Video Bot</p>
             <p className="mt-0.5 text-[11px] text-[#728174]">WhatsApp chat</p>
           </div>
           <MoreHorizontal
@@ -128,7 +128,7 @@ export function DownloadWalkthrough() {
       <div>
         <div className="flex h-32 items-center justify-center rounded-xl bg-[#eef3e7] px-5">
           <div className="w-full max-w-56 rounded-xl rounded-tr-sm bg-[#d9edc7] px-3 py-3 shadow-sm">
-            <p className="text-[10px] font-bold text-[#4e7451]">To Save Bot</p>
+            <p className="text-[10px] font-bold text-[#4e7451]">To Video Bot</p>
             <p className="mt-1 truncate text-[11px]">
               instagram.com/reel/your-video
             </p>
@@ -140,7 +140,7 @@ export function DownloadWalkthrough() {
           WhatsApp
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-[#647865]">
-          Send the link in your conversation with Save Bot.
+          Send the link in your conversation with Video Bot.
         </p>
       </div>
       <div>

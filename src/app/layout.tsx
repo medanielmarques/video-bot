@@ -10,9 +10,9 @@ const manrope = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Save Bot | Send the link. Get the video.",
+  title: "Video Bot | Send the link. Get the video.",
   description:
-    "Send a video link to Save Bot on WhatsApp and get the file back in the same chat.",
+    "Send a video link to Video Bot on WhatsApp and get the file back in the same chat.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

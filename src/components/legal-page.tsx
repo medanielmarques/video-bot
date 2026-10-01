@@ -18,7 +18,7 @@ export function LegalPage({
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#527862]"
         >
           <ArrowLeft size={16} />
-          Save Bot
+          Video Bot
         </Link>
         <h1 className="mt-14 text-4xl font-bold leading-tight tracking-[-0.045em] sm:text-5xl">
           {title}

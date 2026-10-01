@@ -3,13 +3,13 @@ import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { siteDetails } from "@/lib/site-details";
 
-export const metadata: Metadata = { title: "Refund policy | Save Bot" };
+export const metadata: Metadata = { title: "Refund policy | Video Bot" };
 
 export default function RefundPage() {
   return (
     <LegalPage title="Refund policy">
       <p>
-        This policy applies to Save Bot subscriptions provided by{" "}
+        This policy applies to Video Bot subscriptions provided by{" "}
         {siteDetails.company}.
       </p>
       <h2>Your first purchase</h2>
@@ -19,7 +19,7 @@ export default function RefundPage() {
         <a href={`mailto:${siteDetails.supportEmail}`}>
           {siteDetails.supportEmail}
         </a>{" "}
-        with Save Bot in the subject line and include the email address or
+        with Video Bot in the subject line and include the email address or
         receipt used for the purchase.
       </p>
       <p>

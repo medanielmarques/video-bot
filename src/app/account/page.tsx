@@ -23,7 +23,7 @@ export default async function AccountPage() {
     <main className="mx-auto min-h-screen max-w-2xl px-6 py-9 md:py-14">
       <header className="flex items-center justify-between">
         <Link href="/" className="text-xl font-bold">
-          Save Bot
+          Video Bot
         </Link>
         <SignOutButton />
       </header>
@@ -34,7 +34,7 @@ export default async function AccountPage() {
         <h1 className="mt-3 text-4xl font-semibold tracking-tight">
           {session.user.name
             ? `Hi, ${session.user.name}.`
-            : "Welcome to Save Bot."}
+            : "Welcome to Video Bot."}
         </h1>
         <p className="mt-3 text-sm text-[#718579]">{session.user.email}</p>
       </div>
@@ -49,7 +49,7 @@ export default async function AccountPage() {
               <strong className="text-[#183b30]">+{link.phone_number}</strong>
             </p>
             <p className="mt-3 text-sm text-[#617b68]">
-              Send a public video link to Save Bot to get the file back.
+              Send a public video link to Video Bot to get the file back.
             </p>
             {bot && (
               <Button asChild className="mt-6">

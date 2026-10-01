@@ -1,6 +1,6 @@
-# Save Bot
+# Video Bot
 
-Send a public video link to a WhatsApp bot and get the video back in the same chat. This is a private pilot: the sender must have a Save Bot account, verify that WhatsApp number, and be on the allowlist.
+Send a public video link to a WhatsApp bot and get the video back in the same chat. This is a private pilot: the sender must have a Video Bot account, verify that WhatsApp number, and be on the allowlist.
 
 ## Run locally
 
@@ -14,30 +14,30 @@ The Compose database is local only. Its default connection string is `postgres:/
 
 ## Environment variables
 
-| Variable | Value |
-| --- | --- |
-| `DATABASE_URL` | Postgres connection string. Use the Compose value locally and a managed database in production. |
-| `BETTER_AUTH_SECRET` | Random secret of at least 32 characters. |
-| `BETTER_AUTH_URL` | App origin, such as `http://localhost:3000` or the production HTTPS URL. |
-| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | Google OAuth credentials for a web application. |
-| `AUTH_GOOGLE_REDIRECT_URI` | Exact authorized redirect URI registered in Google Cloud, ending in `/api/auth/callback/google`. Defaults to the callback on `BETTER_AUTH_URL` if omitted. |
-| `RESEND_API_KEY` | Resend key with permission to send email. Server only. |
-| `RESEND_FROM_EMAIL` | Sender address on a domain verified in Resend. |
-| `RESEND_FROM_NAME` | Sender display name. Defaults to `Save Bot`. |
-| `META_API_VERSION` | Supported Graph API version, for example `v23.0`. |
-| `META_WHATSAPP_TOKEN` | Meta access token with `whatsapp_business_messaging` permission. |
-| `META_PHONE_NUMBER_ID` | WhatsApp phone number ID from the Meta API setup. |
-| `META_APP_SECRET` | Meta app secret, used to validate webhook signatures. |
-| `META_VERIFY_TOKEN` | Random string you choose; enter the same value in webhook setup. |
-| `WHATSAPP_BOT_NUMBER` | Bot's display phone number in international digits, without `+`. Used for the `wa.me` link. |
-| `ALLOWED_WHATSAPP_NUMBERS` | Comma-separated international digit strings, without `+`, for the private pilot. |
-| `YT_DLP_PATH`, `FFMPEG_PATH`, `FFPROBE_PATH` | Optional executable path overrides. Leave unset for the packaged Linux binaries. |
+| Variable                                             | Value                                                                                                                                                      |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                       | Postgres connection string. Use the Compose value locally and a managed database in production.                                                            |
+| `BETTER_AUTH_SECRET`                                 | Random secret of at least 32 characters.                                                                                                                   |
+| `BETTER_AUTH_URL`                                    | App origin, such as `http://localhost:3000` or the production HTTPS URL.                                                                                   |
+| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | Google OAuth credentials for a web application.                                                                                                            |
+| `AUTH_GOOGLE_REDIRECT_URI`                           | Exact authorized redirect URI registered in Google Cloud, ending in `/api/auth/callback/google`. Defaults to the callback on `BETTER_AUTH_URL` if omitted. |
+| `RESEND_API_KEY`                                     | Resend key with permission to send email. Server only.                                                                                                     |
+| `RESEND_FROM_EMAIL`                                  | Sender address on a domain verified in Resend.                                                                                                             |
+| `RESEND_FROM_NAME`                                   | Sender display name. Defaults to `Video Bot`.                                                                                                              |
+| `META_API_VERSION`                                   | Supported Graph API version, for example `v23.0`.                                                                                                          |
+| `META_WHATSAPP_TOKEN`                                | Meta access token with `whatsapp_business_messaging` permission.                                                                                           |
+| `META_PHONE_NUMBER_ID`                               | WhatsApp phone number ID from the Meta API setup.                                                                                                          |
+| `META_APP_SECRET`                                    | Meta app secret, used to validate webhook signatures.                                                                                                      |
+| `META_VERIFY_TOKEN`                                  | Random string you choose; enter the same value in webhook setup.                                                                                           |
+| `WHATSAPP_BOT_NUMBER`                                | Bot's display phone number in international digits, without `+`. Used for the `wa.me` link.                                                                |
+| `ALLOWED_WHATSAPP_NUMBERS`                           | Comma-separated international digit strings, without `+`, for the private pilot.                                                                           |
+| `YT_DLP_PATH`, `FFMPEG_PATH`, `FFPROBE_PATH`         | Optional executable path overrides. Leave unset for the packaged Linux binaries.                                                                           |
 
 The `.env.example` also lists `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT` for local Compose. Never put a Meta token or Better Auth secret in a `NEXT_PUBLIC_` variable.
 
 ## Configure sign-in
 
-Save Bot supports Google and email magic links through Better Auth. Password sign-in and password signup are disabled. Both methods create an account if needed and send the signed-in user to `/account`. Existing users can sign in with the same email address to retain their account and connected number.
+Video Bot supports Google and email magic links through Better Auth. Password sign-in and password signup are disabled. Both methods create an account if needed and send the signed-in user to `/account`. Existing users can sign in with the same email address to retain their account and connected number.
 
 In Google Cloud, configure a web OAuth client with the app origin and the exact redirect URI from `AUTH_GOOGLE_REDIRECT_URI`. For local development, use `http://localhost:3000/api/auth/callback/google`. For production, use `https://YOUR_DOMAIN/api/auth/callback/google`, and set `BETTER_AUTH_URL` to the matching app origin. Configure Google's consent screen and any test-user restrictions there.
 
@@ -50,7 +50,7 @@ Accounts created with the old password flow may have an unverified email. Sign i
 1. In your Meta app, enable the WhatsApp product, obtain the phone number ID and access token, and add the test recipient if using Meta's test number.
 2. Expose the local app through an HTTPS tunnel for local testing, or deploy the app. Set the callback URL to `https://YOUR_DOMAIN/api/whatsapp/webhook`.
 3. Enter `META_VERIFY_TOKEN` as the webhook verify token and subscribe to the `messages` field for the WhatsApp Business Account.
-4. Create an account on Save Bot. Enter an allowlisted number on `/account`, open the generated WhatsApp link, and send the prefilled `SAVE` code from that number. Refresh `/account` to see the connection.
+4. Create an account on Video Bot. Enter an allowlisted number on `/account`, open the generated WhatsApp link, and send the prefilled `SAVE` code from that number. Refresh `/account` to see the connection.
 5. Send a supported public video URL in that WhatsApp chat. The bot replies `Downloading...`, then uploads and sends an MP4 video. Unsupported or oversized videos get a short error reply.
 
 The bot accepts HTTPS links from Instagram, TikTok, YouTube, and `youtu.be` at the URL gate. Whether a particular post can be downloaded depends on yt-dlp, source access, and the file meeting WhatsApp's video constraints. The app caps the final MP4 at 15,000,000 bytes, below Meta's 16 MB video limit, and requires H.264 video with at most one AAC audio stream.

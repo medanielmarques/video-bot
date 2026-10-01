@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 import { siteDetails } from "@/lib/site-details";
 
-export const metadata: Metadata = { title: "Privacy policy | Save Bot" };
+export const metadata: Metadata = { title: "Privacy policy | Video Bot" };
 
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy policy">
       <p>
-        {siteDetails.company} operates Save Bot and is responsible for the
+        {siteDetails.company} operates Video Bot and is responsible for the
         personal information described in this policy. This policy covers our
         website, accounts and WhatsApp video download service.
       </p>
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
       </p>
       <p>
         We download videos to temporary storage for processing and remove
-        working files when processing completes. Save Bot is not a permanent
+        working files when processing completes. Video Bot is not a permanent
         video archive. Copies delivered to WhatsApp remain subject to your
         settings and Meta's retention practices.
       </p>
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
         Meta receives the messages, phone numbers and video files needed for
         WhatsApp delivery. The source platform receives requests for the links
         you submit. Hosting and database providers process information needed to
-        operate Save Bot. When you purchase through Paddle, Paddle processes
+        operate Video Bot. When you purchase through Paddle, Paddle processes
         payment information under its own{" "}
         <a href="https://www.paddle.com/legal/privacy">privacy notice</a>. We do
         not receive or store full payment card details.
@@ -96,12 +96,12 @@ export default function PrivacyPage() {
         <a href={`mailto:${siteDetails.supportEmail}`}>
           {siteDetails.supportEmail}
         </a>{" "}
-        with Save Bot in the subject. We may need to verify that the request
+        with Video Bot in the subject. We may need to verify that the request
         comes from you.
       </p>
       <h2>Age requirement and updates</h2>
       <p>
-        Save Bot is for adults. We do not knowingly collect personal information
+        Video Bot is for adults. We do not knowingly collect personal information
         from children. We may update this policy as the service changes and will
         notify you of material changes where required.
       </p>

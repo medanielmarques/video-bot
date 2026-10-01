@@ -18,7 +18,7 @@ test("sends a sign-in email through Resend and does not hide delivery failures",
   const originalName = process.env.RESEND_FROM_NAME;
   process.env.RESEND_API_KEY = "test-resend-key";
   process.env.RESEND_FROM_EMAIL = "signin@example.com";
-  process.env.RESEND_FROM_NAME = "Save Bot";
+  process.env.RESEND_FROM_NAME = "Video Bot";
   const url =
     "https://savebot.example/api/auth/magic-link/verify?token=test-token&callbackURL=%2Faccount";
   try {
@@ -32,7 +32,7 @@ test("sends a sign-in email through Resend and does not hide delivery failures",
       return Response.json({ id: "email-test" });
     }) as typeof fetch;
     await sendMagicLinkEmail({ email: "reader@example.com", url });
-    expect(payload?.from).toBe("Save Bot <signin@example.com>");
+    expect(payload?.from).toBe("Video Bot <signin@example.com>");
     expect(payload?.to).toEqual(["reader@example.com"]);
     expect(payload?.text).toContain(url);
     expect(payload?.html).toContain("&amp;callbackURL=");

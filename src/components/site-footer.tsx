@@ -15,7 +15,7 @@ export function SiteFooter() {
               <span className="flex size-8 items-center justify-center rounded-xl bg-[#173b30] text-white">
                 <Download size={17} />
               </span>
-              Save Bot
+              Video Bot
             </Link>
             <p className="mt-3 text-sm text-[#687b6e]">
               Send a link. Keep the video.
@@ -34,7 +34,7 @@ export function SiteFooter() {
             aria-label="Product links"
             className="flex flex-col items-start gap-3 text-sm text-[#536b5c]"
           >
-            <p className="mb-1 font-semibold text-[#183b30]">Save Bot</p>
+            <p className="mb-1 font-semibold text-[#183b30]">Video Bot</p>
             <Link href="/#how-it-works" className="hover:underline">
               How it works
             </Link>

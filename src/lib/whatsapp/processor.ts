@@ -51,7 +51,7 @@ export async function processMessage(message: IncomingMessage): Promise<void> {
     if (!(await isVerifiedSender(message.from))) {
       await sendText(
         message.from,
-        "Connect this number to your Save Bot account first.",
+        "Connect this number to your Video Bot account first.",
       );
       return;
     }

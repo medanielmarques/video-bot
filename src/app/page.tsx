@@ -13,7 +13,7 @@ const questions = [
   {
     question: "How do I start?",
     answer:
-      "Create a Save Bot account and connect your WhatsApp number. Then open the chat with Save Bot and send a public video link. You can use the WhatsApp app you already have.",
+      "Create a Video Bot account and connect your WhatsApp number. Then open the chat with Video Bot and send a public video link. You can use the WhatsApp app you already have.",
   },
   {
     question: "Which videos can I save?",
@@ -32,7 +32,7 @@ const questions = [
   {
     question: "Can I download a long video?",
     answer:
-      "Save Bot works best with short clips. The final MP4 must fit within our 15 MB limit. We may compress a video to fit, which can change its resolution. Some longer videos will be too large to send.",
+      "Video Bot works best with short clips. The final MP4 must fit within our 15 MB limit. We may compress a video to fit, which can change its resolution. Some longer videos will be too large to send.",
   },
   {
     question: "Can I cancel or ask for a refund?",
@@ -66,7 +66,7 @@ export default async function Home() {
           <span className="flex size-9 items-center justify-center rounded-xl bg-[#173b30] text-white">
             <Download size={19} strokeWidth={2.4} />
           </span>
-          Save Bot
+          Video Bot
         </Link>
         <nav
           aria-label="Main navigation"
@@ -118,7 +118,7 @@ export default async function Home() {
               </span>
             </h1>
             <p className="mt-7 max-w-md text-base leading-relaxed text-[#60705c] sm:text-lg">
-              Drop a video link into WhatsApp. Save Bot sends the file back to
+              Drop a video link into WhatsApp. Video Bot sends the file back to
               the same chat.
             </p>
             <Button asChild size="lg" className="mt-8">
@@ -186,7 +186,7 @@ export default async function Home() {
               </div>
               <div className="bg-[#ecf2e3] p-6">
                 <p className="text-xs font-semibold text-[#547149]">
-                  Send it to Save Bot
+                  Send it to Video Bot
                 </p>
                 <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#d7e2c7] bg-white px-3 py-4 text-[11px] font-semibold">
                   <Download size={15} className="shrink-0 text-[#547149]" />
@@ -217,7 +217,7 @@ export default async function Home() {
             <div className="mx-auto mt-9 max-w-sm rounded-2xl border border-[#97ad72] bg-white p-7 text-left shadow-[0_16px_45px_rgba(67,85,44,0.10)] sm:p-8">
               <div className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
                 <Download size={19} />
-                Save Bot
+                Video Bot
               </div>
               <div className="mt-5 flex items-baseline gap-2">
                 <span className="text-5xl font-bold tracking-[-0.06em]">
@@ -302,7 +302,7 @@ export default async function Home() {
                 Have a video in mind?
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-[#c1d0b8]">
-                Start with a link. Save Bot sends the file back in WhatsApp.
+                Start with a link. Video Bot sends the file back in WhatsApp.
               </p>
             </div>
             <Button

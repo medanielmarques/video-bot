@@ -3,20 +3,20 @@ import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { siteDetails } from "@/lib/site-details";
 
-export const metadata: Metadata = { title: "Terms and conditions | Save Bot" };
+export const metadata: Metadata = { title: "Terms and conditions | Video Bot" };
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms and conditions">
       <p>
-        Save Bot is operated by {siteDetails.company}, a company based in
+        Video Bot is operated by {siteDetails.company}, a company based in
         Brazil. These terms govern your use of our website, account and WhatsApp
-        video download service. By using Save Bot, you agree to these terms and
+        video download service. By using Video Bot, you agree to these terms and
         our <Link href="/privacy-policy">privacy policy</Link>.
       </p>
-      <h2>1. What Save Bot does</h2>
+      <h2>1. What Video Bot does</h2>
       <p>
-        Send a public Instagram, TikTok or YouTube video link to Save Bot on
+        Send a public Instagram, TikTok or YouTube video link to Video Bot on
         WhatsApp. When the source permits a download and the file meets our
         processing limits, we send an MP4 back to the same chat. Private posts,
         playlists and unsupported websites are outside the service. The final
@@ -26,7 +26,7 @@ export default function TermsPage() {
         Downloads depend on the source platform, network availability and
         WhatsApp. Some links cannot be processed. We do not guarantee that every
         public video will work, or that a video will retain its original
-        resolution. Save Bot is an independent service and is not affiliated
+        resolution. Video Bot is an independent service and is not affiliated
         with Meta, Instagram, TikTok or YouTube.
       </p>
       <h2>2. Your account</h2>
@@ -44,7 +44,7 @@ export default function TermsPage() {
         of creators, applicable law and the source platform's rules.
       </p>
       <ul>
-        <li>Do not use Save Bot to infringe copyright or other rights.</li>
+        <li>Do not use Video Bot to infringe copyright or other rights.</li>
         <li>
           Do not bypass access controls, private accounts, paywalls or technical
           restrictions.
@@ -121,7 +121,7 @@ export default function TermsPage() {
         <a href={`mailto:${siteDetails.supportEmail}`}>
           {siteDetails.supportEmail}
         </a>
-        . Include Save Bot in the subject line.
+        . Include Video Bot in the subject line.
       </p>
     </LegalPage>
   );

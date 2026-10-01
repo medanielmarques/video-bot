@@ -92,7 +92,7 @@ export function AuthForm({
           ? "Check your email"
           : signup
             ? "Create your account"
-            : "Welcome to Save Bot"}
+            : "Welcome to Video Bot"}
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-[#60705c] sm:text-base">
         {sentEmail ? (
@@ -217,7 +217,7 @@ export function AuthForm({
         </p>
       )}
       <p className="mt-7 text-center text-sm text-[#718579]">
-        {signup ? "Already have an account?" : "New to Save Bot?"}{" "}
+        {signup ? "Already have an account?" : "New to Video Bot?"}{" "}
         <Link
           href={signup ? "/login" : "/signup"}
           className="font-semibold text-[#245f43] hover:underline"

@@ -9,7 +9,7 @@ const pool = new Pool({ connectionString });
 try {
   const sql = await readFile(resolve("migrations/001_savebot.sql"), "utf8");
   await pool.query(sql);
-  console.info("Save Bot tables are ready.");
+  console.info("Video Bot tables are ready.");
 } finally {
   await pool.end();
 }

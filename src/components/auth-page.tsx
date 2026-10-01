@@ -20,7 +20,7 @@ export function AuthPage({
           <span className="flex size-9 items-center justify-center rounded-xl bg-[#173b30] text-white">
             <Download size={18} />
           </span>
-          Save Bot
+          Video Bot
         </Link>
         <div className="flex flex-1 items-center justify-center py-12 sm:py-16">
           <AuthForm mode={mode} errorCode={errorCode} />
@@ -48,7 +48,7 @@ export function AuthPage({
             <span className="text-[#54714c]">Get the video.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-[#60705c]">
-            Send a public video link. Save Bot returns the MP4 in the same
+            Send a public video link. Video Bot returns the MP4 in the same
             WhatsApp chat.
           </p>
         </div>
