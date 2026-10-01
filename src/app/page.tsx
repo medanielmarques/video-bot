@@ -131,16 +131,6 @@ export default async function Home() {
               Try {siteDetails.trialVideos} videos free. Then{" "}
               {siteDetails.monthlyPrice}/month.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#7a8773]">
-              <span className="inline-flex items-center gap-1.5">
-                Instagram
-              </span>
-              <span>TikTok</span>
-              <span className="inline-flex items-center gap-1.5">YouTube</span>
-              <span className="w-full pt-0.5 text-[10px] font-normal">
-                Public video links. Some posts may not be downloadable.
-              </span>
-            </div>
           </div>
           <WhatsAppDemo />
         </section>
