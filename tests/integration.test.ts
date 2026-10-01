@@ -3,8 +3,15 @@ import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { eq, like, sql } from "drizzle-orm";
 import { auth } from "../src/lib/auth";
-import { getDb } from "../src/lib/db";
+import { closeDb, getDb } from "../src/lib/db";
+import {
+  phoneLinks,
+  user,
+  verification,
+  webhookMessages,
+} from "../src/lib/db/schema";
 import {
   beginPhoneLink,
   confirmPhoneLink,
@@ -16,6 +23,7 @@ import { claimMessage } from "../src/lib/whatsapp/processor";
 
 const users: string[] = [];
 const emails: string[] = [];
+const messageIds: string[] = [];
 const origin = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 
 async function requestMagicLink(email: string) {
@@ -49,13 +57,16 @@ async function requestMagicLink(email: string) {
 }
 
 afterAll(async () => {
-  for (const id of users)
-    await getDb().query('DELETE FROM "user" WHERE id = $1', [id]);
+  for (const id of users) await getDb().delete(user).where(eq(user.id, id));
   for (const email of emails)
-    await getDb().query("DELETE FROM verification WHERE value LIKE $1", [
-      `%${email}%`,
-    ]);
-  await getDb().end();
+    await getDb()
+      .delete(verification)
+      .where(like(verification.value, `%${email}%`));
+  for (const id of messageIds)
+    await getDb()
+      .delete(webhookMessages)
+      .where(eq(webhookMessages.messageId, id));
+  await closeDb();
 });
 
 test("account number verification and webhook idempotency", async () => {
@@ -79,10 +90,10 @@ test("account number verification and webhook idempotency", async () => {
   expect(await confirmPhoneLink("5511888888888", code)).toBe(false);
   expect(await confirmPhoneLink("5511999999999", code)).toBe(true);
   expect(await isVerifiedSender("5511999999999")).toBe(true);
-  await getDb().query(
-    'UPDATE "user" SET "emailVerified" = false WHERE id = $1',
-    [userId],
-  );
+  await getDb()
+    .update(user)
+    .set({ emailVerified: false })
+    .where(eq(user.id, userId));
   const returningLink = await requestMagicLink(email);
   const returning = await auth.api.magicLinkVerify({
     query: { token: returningLink.searchParams.get("token") ?? "" },
@@ -97,14 +108,99 @@ test("account number verification and webhook idempotency", async () => {
     from: "5511999999999",
     text: "Hi",
   };
+  messageIds.push(message.id);
   expect(await claimMessage(message)).toBe("claimed");
   expect(await claimMessage(message)).toBe("duplicate");
   expect(
     await claimMessage({ ...message, id: `wamid.${crypto.randomUUID()}` }),
   ).toBe("busy");
-  await getDb().query("DELETE FROM webhook_messages WHERE message_id = $1", [
-    message.id,
+  await getDb()
+    .delete(webhookMessages)
+    .where(eq(webhookMessages.messageId, message.id));
+});
+
+test("phone linking handles conflicts, replaced codes, expiry, and concurrent confirmation", async () => {
+  const phone = "5511333333333";
+  const replacementPhone = "5511444444444";
+  process.env.ALLOWED_WHATSAPP_NUMBERS = `${phone},${replacementPhone}`;
+  process.env.WHATSAPP_BOT_NUMBER = "15551234567";
+  const owner = crypto.randomUUID();
+  const other = crypto.randomUUID();
+  users.push(owner, other);
+  await getDb()
+    .insert(user)
+    .values(
+      [owner, other].map((id) => ({
+        id,
+        name: "Phone test",
+        email: `${id}@example.com`,
+        emailVerified: true,
+      })),
+    );
+  async function startCode(rawPhone: string) {
+    const result = await beginPhoneLink(owner, rawPhone);
+    if (!("url" in result) || !result.url)
+      throw new Error("Phone link did not start");
+    const code = new URL(result.url).searchParams.get("text");
+    if (!code) throw new Error("No code in phone link");
+    return code;
+  }
+  const oldCode = await startCode(phone);
+  expect(await beginPhoneLink(other, phone)).toEqual({
+    error: "This number is connected to another account.",
+  });
+  const currentCode = await startCode(phone);
+  expect(await confirmPhoneLink(phone, oldCode)).toBe(false);
+  await getDb()
+    .update(phoneLinks)
+    .set({
+      codeExpiresAt: sql`now() - interval '1 second'`,
+    })
+    .where(eq(phoneLinks.userId, owner));
+  expect(await confirmPhoneLink(phone, currentCode)).toBe(false);
+  const validCode = await startCode(phone);
+  const confirmed = await Promise.all([
+    confirmPhoneLink(phone, validCode),
+    confirmPhoneLink(phone, validCode),
   ]);
+  expect(confirmed.filter(Boolean)).toHaveLength(1);
+  expect(await confirmPhoneLink(phone, validCode)).toBe(false);
+  expect(await beginPhoneLink(owner, phone)).toEqual({
+    error: "This number is already connected.",
+  });
+  const replacementCode = await startCode(replacementPhone);
+  expect(await isVerifiedSender(phone)).toBe(false);
+  expect(await isVerifiedSender(replacementPhone)).toBe(false);
+  expect(await confirmPhoneLink(replacementPhone, replacementCode)).toBe(true);
+});
+
+test("webhook claims release stale work and allow only one concurrent claim per sender", async () => {
+  const sender = "5511222222222";
+  process.env.ALLOWED_WHATSAPP_NUMBERS = sender;
+  const staleId = `wamid.${crypto.randomUUID()}`;
+  const firstId = `wamid.${crypto.randomUUID()}`;
+  const secondId = `wamid.${crypto.randomUUID()}`;
+  messageIds.push(staleId, firstId, secondId);
+  await getDb().insert(webhookMessages).values({
+    messageId: staleId,
+    sender,
+    status: "processing",
+    createdAt: sql`now() - interval '7 minutes'`,
+  });
+  const results = await Promise.all([
+    claimMessage({ id: firstId, from: sender, text: "Hi" }),
+    claimMessage({ id: secondId, from: sender, text: "Hi" }),
+  ]);
+  expect(results.sort()).toEqual(["busy", "claimed"]);
+  const [stale] = await getDb()
+    .select()
+    .from(webhookMessages)
+    .where(eq(webhookMessages.messageId, staleId));
+  expect(stale.status).toBe("failed");
+  expect(stale.finishedAt).toBeInstanceOf(Date);
+  expect(await claimMessage({ id: staleId, from: sender, text: "Hi" })).toBe(
+    "duplicate",
+  );
 });
 
 test("magic links create a session once, preserve existing accounts, and reject expired links", async () => {
@@ -112,12 +208,12 @@ test("magic links create a session once, preserve existing accounts, and reject 
   const link = await requestMagicLink(email);
   const token = link.searchParams.get("token");
   expect(token).toBeTruthy();
-  const records = await getDb().query(
-    "SELECT identifier FROM verification WHERE value LIKE $1",
-    [`%${email}%`],
-  );
-  expect(records.rowCount).toBe(1);
-  expect(records.rows[0].identifier).not.toContain(token);
+  const records = await getDb()
+    .select({ identifier: verification.identifier })
+    .from(verification)
+    .where(like(verification.value, `%${email}%`));
+  expect(records.length).toBe(1);
+  expect(records[0].identifier).not.toContain(token);
   const response = await auth.handler(new Request(link));
   expect(response.status).toBe(302);
   expect(response.headers.get("location")).toBe(`${origin}/account`);
@@ -147,10 +243,10 @@ test("magic links create a session once, preserve existing accounts, and reject 
   expect(existing.user.id).toBe(session.user.id);
 
   const expired = await requestMagicLink(email);
-  await getDb().query(
-    'UPDATE verification SET "expiresAt" = $1 WHERE value LIKE $2',
-    [new Date(Date.now() - 60_000), `%${email}%`],
-  );
+  await getDb()
+    .update(verification)
+    .set({ expiresAt: new Date(Date.now() - 60_000) })
+    .where(like(verification.value, `%${email}%`));
   const rejected = await auth.handler(new Request(expired));
   expect(rejected.headers.get("location")).toContain(
     "/login?error=INVALID_TOKEN",

@@ -7,10 +7,18 @@ Send a public video link to a WhatsApp bot and get the video back in the same ch
 1. Copy `.env.example` to `.env.local`. Set `BETTER_AUTH_SECRET` to a random value of at least 32 characters (`openssl rand -base64 32`). Add your Meta values and your test phone to `ALLOWED_WHATSAPP_NUMBERS`.
 2. Start Postgres: `docker compose up -d postgres`.
 3. Install dependencies: `bun install`.
-4. Apply migrations in order: `bun run db:migrate:auth`, then `bun run db:migrate:app`.
+4. Apply the database migrations: `bun run db:migrate`.
 5. Start the app: `bun run dev`.
 
 The Compose database is local only. Its default connection string is `postgres://savebot:savebot_local@127.0.0.1:5432/savebot`. Change the Compose variables and `DATABASE_URL` together if you change the defaults. The build downloads and verifies the pinned standalone Linux yt-dlp binary. FFmpeg and FFprobe come from npm packages. For local development on other platforms, install yt-dlp and set `YT_DLP_PATH`; use `FFMPEG_PATH` and `FFPROBE_PATH` only if the packaged binaries do not work there.
+
+## Database changes
+
+Drizzle manages all six tables, including Better Auth, in `src/lib/db/schema.ts`. The app uses its typed query builder with `pg` as the connection driver. Drizzle Kit loads the Next.js environment files and connects through `DATABASE_URL`.
+
+After changing the schema, run `bun run db:generate`. Review and commit the SQL and metadata in `drizzle/`, then run `bun run db:migrate` against the target database. Applied migrations are recorded in `drizzle.__drizzle_migrations`, so running the command again skips them. `bun run db:studio` opens the database browser.
+
+The initial migration supports an empty database or the original Better Auth and `001_savebot.sql` schema. It preserves existing tables and rows and creates any missing tables and indexes. It assumes existing tables still match that original schema. It does not repair manually changed columns or constraints. Later migrations use the normal generated SQL. The separate Better Auth migration command and custom SQL runner have been removed.
 
 ## Environment variables
 
@@ -61,6 +69,6 @@ Run `bunx biome check`, `bun run typecheck`, `bun run test`, and `bun run build`
 
 ## Deploy
 
-Keep Next.js on Vercel. Provision a managed Postgres database such as Neon and set `DATABASE_URL`, Better Auth values, and Meta values in Vercel. Run both migration commands against the production database before enabling the webhook. The webhook route uses the Node.js runtime and a 300-second function duration. The build includes yt-dlp, FFmpeg, and FFprobe in that route's file trace; do a real deployment and phone test before relying on it. If that test exposes a Vercel binary, disk, or duration blocker, move only download and media sending to one container service, keeping the site, auth, and webhook on Vercel.
+Keep Next.js on Vercel. Provision a managed Postgres database such as Neon and set `DATABASE_URL`, Better Auth values, and Meta values in Vercel. Run `bun run db:migrate` against the production database before enabling the webhook. The webhook route uses the Node.js runtime and a 300-second function duration. The build includes yt-dlp, FFmpeg, and FFprobe in that route's file trace; do a real deployment and phone test before relying on it. If that test exposes a Vercel binary, disk, or duration blocker, move only download and media sending to one container service, keeping the site, auth, and webhook on Vercel.
 
 No Meta credentials or Vercel deployment access are stored in this repository. Live WhatsApp delivery and production deployment require those external values and access.

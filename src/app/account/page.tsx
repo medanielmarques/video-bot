@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -5,18 +6,19 @@ import { PhoneLinkForm, SignOutButton } from "@/components/account-actions";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { phoneLinks } from "@/lib/db/schema";
 import { normalizePhone } from "@/lib/phone";
 
 export default async function AccountPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
-  const result = await getDb().query<{
-    phone_number: string;
-    verified_at: Date | null;
-  }>("SELECT phone_number, verified_at FROM phone_links WHERE user_id = $1", [
-    session.user.id,
-  ]);
-  const link = result.rows[0];
+  const [link] = await getDb()
+    .select({
+      phoneNumber: phoneLinks.phoneNumber,
+      verifiedAt: phoneLinks.verifiedAt,
+    })
+    .from(phoneLinks)
+    .where(eq(phoneLinks.userId, session.user.id));
   const bot = normalizePhone(process.env.WHATSAPP_BOT_NUMBER ?? "");
 
   return (
@@ -42,11 +44,11 @@ export default async function AccountPage() {
         <h2 className="text-2xl font-semibold tracking-tight">
           WhatsApp number
         </h2>
-        {link?.verified_at ? (
+        {link?.verifiedAt ? (
           <div className="mt-6">
             <p className="text-sm text-[#617b68]">
               Connected:{" "}
-              <strong className="text-[#183b30]">+{link.phone_number}</strong>
+              <strong className="text-[#183b30]">+{link.phoneNumber}</strong>
             </p>
             <p className="mt-3 text-sm text-[#617b68]">
               Send a public video link to Video Bot to get the file back.

@@ -12,8 +12,9 @@
     "test:integration": "bun test tests/integration.test.ts",
     "format": "biome format --write",
     "typecheck": "tsc --noEmit",
-    "db:migrate:auth": "better-auth migrate --config src/lib/auth.ts --yes",
-    "db:migrate:app": "bun scripts/migrate.ts"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
@@ -22,6 +23,7 @@
     "better-auth": "^1.7.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.3",
     "lucide-react": "^1.49.0",
     "next": "16.3.7",
     "pg": "^8.23.0",
@@ -30,14 +32,15 @@
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
-    "@better-auth/cli": "^1.4.21",
     "@biomejs/biome": "2.4.2",
+    "@next/env": "16.3.7",
     "@tailwindcss/postcss": "^4",
     "@types/bun": "^1.4.2",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

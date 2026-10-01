@@ -1,4 +1,6 @@
+import { and, eq, lt, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { webhookMessages } from "@/lib/db/schema";
 import { isAllowedPhone } from "@/lib/phone";
 import { confirmPhoneLink, isVerifiedSender } from "@/lib/phone-link";
 import { downloadVideo, UnsendableVideoError } from "@/lib/video/download";
@@ -10,22 +12,31 @@ export async function claimMessage(
   message: IncomingMessage,
 ): Promise<"claimed" | "duplicate" | "busy"> {
   if (!isAllowedPhone(message.from)) return "duplicate";
-  await getDb().query(
-    `UPDATE webhook_messages SET status = 'failed', finished_at = now()
-     WHERE sender = $1 AND status = 'processing' AND created_at < now() - interval '6 minutes'`,
-    [message.from],
-  );
-  const inserted = await getDb().query(
-    `INSERT INTO webhook_messages (message_id, sender, status)
-     VALUES ($1, $2, 'processing') ON CONFLICT DO NOTHING`,
-    [message.id, message.from],
-  );
-  if (inserted.rowCount === 1) return "claimed";
-  const previous = await getDb().query(
-    "SELECT 1 FROM webhook_messages WHERE message_id = $1",
-    [message.id],
-  );
-  return previous.rowCount === 1 ? "duplicate" : "busy";
+  await getDb()
+    .update(webhookMessages)
+    .set({ status: "failed", finishedAt: sql`now()` })
+    .where(
+      and(
+        eq(webhookMessages.sender, message.from),
+        eq(webhookMessages.status, "processing"),
+        lt(webhookMessages.createdAt, sql`now() - interval '6 minutes'`),
+      ),
+    );
+  const inserted = await getDb()
+    .insert(webhookMessages)
+    .values({
+      messageId: message.id,
+      sender: message.from,
+      status: "processing",
+    })
+    .onConflictDoNothing()
+    .returning({ messageId: webhookMessages.messageId });
+  if (inserted.length === 1) return "claimed";
+  const previous = await getDb()
+    .select({ messageId: webhookMessages.messageId })
+    .from(webhookMessages)
+    .where(eq(webhookMessages.messageId, message.id));
+  return previous.length === 1 ? "duplicate" : "busy";
 }
 
 export async function processMessage(message: IncomingMessage): Promise<void> {
@@ -125,9 +136,9 @@ export async function processMessage(message: IncomingMessage): Promise<void> {
       );
     }
   } finally {
-    await getDb().query(
-      "UPDATE webhook_messages SET status = $2, finished_at = now() WHERE message_id = $1",
-      [message.id, outcome],
-    );
+    await getDb()
+      .update(webhookMessages)
+      .set({ status: outcome, finishedAt: sql`now()` })
+      .where(eq(webhookMessages.messageId, message.id));
   }
 }

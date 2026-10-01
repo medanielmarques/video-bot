@@ -1,3 +1,4 @@
+import { and, eq, isNotNull } from "drizzle-orm";
 import { ArrowRight, ArrowUpRight, Check, Download, Link2 } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -6,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { phoneLinks } from "@/lib/db/schema";
 import { normalizePhone } from "@/lib/phone";
 import { siteDetails } from "@/lib/site-details";
 
@@ -44,12 +46,17 @@ const questions = [
 async function getCallToAction() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { href: "/signup", label: "Get started" };
-  const link = await getDb().query(
-    "SELECT 1 FROM phone_links WHERE user_id = $1 AND verified_at IS NOT NULL",
-    [session.user.id],
-  );
+  const link = await getDb()
+    .select({ userId: phoneLinks.userId })
+    .from(phoneLinks)
+    .where(
+      and(
+        eq(phoneLinks.userId, session.user.id),
+        isNotNull(phoneLinks.verifiedAt),
+      ),
+    );
   const bot = normalizePhone(process.env.WHATSAPP_BOT_NUMBER ?? "");
-  if (link.rowCount && bot)
+  if (link.length && bot)
     return { href: `https://wa.me/${bot}`, label: "Open WhatsApp" };
   return { href: "/account", label: "Connect your number" };
 }
