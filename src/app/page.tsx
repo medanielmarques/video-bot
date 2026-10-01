@@ -1,44 +1,49 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Download,
-  Link2,
-  Send,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Download, Link2 } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { DownloadWalkthrough, WhatsAppDemo } from "@/components/landing-demo";
+import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { normalizePhone } from "@/lib/phone";
+import { siteDetails } from "@/lib/site-details";
 
 const questions = [
   {
-    question: "Do I need to install anything?",
+    question: "How do I start?",
     answer:
-      "No extra app. Save Bot works in WhatsApp. You do need to create a Save Bot account and connect your invited WhatsApp number first.",
+      "Create a Save Bot account and connect your WhatsApp number. Then open the chat with Save Bot and send a public video link. You can use the WhatsApp app you already have.",
   },
   {
-    question: "Which links can I send?",
+    question: "Which videos can I save?",
     answer:
-      "Public Instagram, TikTok and YouTube links. Private posts and links from other sites aren't supported.",
+      "Public Instagram, TikTok and YouTube videos. Private posts, playlists and links from other sites aren't supported. Only download videos you own or have permission to save.",
   },
   {
-    question: "Will every public video work?",
-    answer:
-      "No. A post may block downloads, be unavailable, or produce a file too large for WhatsApp. If that happens, the bot sends a short error message instead.",
+    question: "What happens after my free videos?",
+    answer: `You can try ${siteDetails.trialVideos} successful downloads before subscribing. The plan is ${siteDetails.monthlyPrice} USD per month for ${siteDetails.videosPerMonth} successful downloads. Your allowance resets each billing month. Signing up does not authorize a payment.`,
   },
   {
-    question: "Can I use Save Bot today?",
+    question: "What if a download doesn't work?",
     answer:
-      "Save Bot is in a private pilot. You can create an account, but the bot only accepts invited WhatsApp numbers for now.",
+      "Some posts block downloads or are no longer available. The bot sends a short error message, and the failed download does not use your allowance. Try another public link.",
+  },
+  {
+    question: "Can I download a long video?",
+    answer:
+      "Save Bot works best with short clips. The final MP4 must fit within our 15 MB limit. We may compress a video to fit, which can change its resolution. Some longer videos will be too large to send.",
+  },
+  {
+    question: "Can I cancel or ask for a refund?",
+    answer:
+      "You can stop future renewals through the subscription management link in your payment receipt, or contact support. Paid access continues until the end of the billing period. You can request a full refund within 14 days of your first purchase. Our refund policy explains the details and your consumer rights.",
   },
 ];
 
 async function getCallToAction() {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { href: "/signup", label: "Try Save Bot" };
+  if (!session) return { href: "/signup", label: "Get started" };
   const link = await getDb().query(
     "SELECT 1 FROM phone_links WHERE user_id = $1 AND verified_at IS NOT NULL",
     [session.user.id],
@@ -52,11 +57,11 @@ async function getCallToAction() {
 export default async function Home() {
   const cta = await getCallToAction();
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#f8faf6] text-[#183b30]">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
+    <div className="min-h-screen bg-[#fafaf5] text-[#183b30]">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6 lg:px-10">
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-xl font-bold tracking-tight"
+          className="flex shrink-0 items-center gap-2.5 text-xl font-extrabold tracking-tight"
         >
           <span className="flex size-9 items-center justify-center rounded-xl bg-[#173b30] text-white">
             <Download size={19} strokeWidth={2.4} />
@@ -65,243 +70,142 @@ export default async function Home() {
         </Link>
         <nav
           aria-label="Main navigation"
-          className="flex items-center gap-5 lg:gap-8"
+          className="flex items-center gap-5 lg:gap-7"
         >
           <Link
             href="#how-it-works"
-            className="hidden text-sm font-medium hover:text-[#4d8061] md:block"
+            className="hidden text-xs font-semibold hover:underline md:block"
           >
             How it works
           </Link>
           <Link
-            href="#questions"
-            className="hidden text-sm font-medium hover:text-[#4d8061] md:block"
-          >
-            Questions
-          </Link>
-          <Link
             href="#pricing"
-            className="hidden text-sm font-medium hover:text-[#4d8061] md:block"
+            className="hidden text-xs font-semibold hover:underline md:block"
           >
             Pricing
           </Link>
           <Link
+            href="#questions"
+            className="hidden text-xs font-semibold hover:underline md:block"
+          >
+            Questions
+          </Link>
+          <Link
             href="/login"
-            className="hidden text-sm font-medium hover:underline sm:block"
+            className="hidden text-xs font-semibold hover:underline sm:block"
           >
             Log in
           </Link>
           <Button asChild size="sm">
             <Link href={cta.href}>
-              {cta.label} <ArrowUpRight size={15} />
+              {cta.label}
+              <ArrowUpRight size={14} />
             </Link>
           </Button>
         </nav>
       </header>
-
       <main>
-        <section className="mx-auto grid max-w-7xl items-center gap-16 bg-[radial-gradient(ellipse_at_85%_40%,rgba(213,232,207,0.55),transparent_48%)] px-6 pb-24 pt-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-12 lg:px-10 lg:pb-32 lg:pt-24">
+        <section className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-20 pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:px-10 lg:pb-24 lg:pt-20">
           <div className="min-w-0">
-            <p className="mb-7 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#527963]">
-              <span className="size-1.5 rounded-full bg-[#5b9a70]" />
-              Video downloads in WhatsApp
+            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#dce4c8] bg-[#f0f4e2] px-3 py-1.5 text-[11px] font-semibold text-[#557043]">
+              <span className="size-1.5 rounded-full bg-[#628943]" />
+              Your WhatsApp download button
             </p>
-            <h1 className="text-[clamp(2.65rem,6.1vw,5.75rem)] leading-[1.02] font-semibold tracking-[-0.065em]">
+            <h1 className="text-[clamp(2.35rem,5.7vw,5.1rem)] leading-[1.08] font-bold tracking-[-0.06em]">
               <span className="block whitespace-nowrap">Send the link.</span>
-              <span className="block whitespace-nowrap text-[#5d806b]">
+              <span className="block whitespace-nowrap text-[#54714c]">
                 Get the video.
               </span>
             </h1>
-            <p className="mt-8 max-w-md text-lg leading-relaxed text-[#526e5e] sm:text-xl">
+            <p className="mt-7 max-w-md text-base leading-relaxed text-[#60705c] sm:text-lg">
               Drop a video link into WhatsApp. Save Bot sends the file back to
               the same chat.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Button asChild size="lg">
-                <Link href={cta.href}>
-                  {cta.label} <ArrowRight size={17} />
-                </Link>
-              </Button>
-              <span className="text-sm text-[#647c6e]">
-                Private pilot. Invited numbers only.
+            <Button asChild size="lg" className="mt-8">
+              <Link href={cta.href}>
+                {cta.label}
+                <ArrowRight size={17} />
+              </Link>
+            </Button>
+            <p className="mt-3 text-xs text-[#71806a]">
+              Try {siteDetails.trialVideos} videos free. Then{" "}
+              {siteDetails.monthlyPrice}/month.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#7a8773]">
+              <span className="inline-flex items-center gap-1.5">
+                Instagram
+              </span>
+              <span>TikTok</span>
+              <span className="inline-flex items-center gap-1.5">YouTube</span>
+              <span className="w-full pt-0.5 text-[10px] font-normal">
+                Public video links. Some posts may not be downloadable.
               </span>
             </div>
           </div>
-
-          <div className="relative mx-auto w-full max-w-[440px]">
-            <div className="absolute -inset-3 rotate-[-3deg] rounded-[2.6rem] bg-[#e5eee3] sm:-inset-6" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-[#d8e6d9] bg-[#f5f2e9] shadow-[0_25px_70px_rgba(22,65,42,0.14)]">
-              <div className="flex items-center gap-3 border-b border-[#d9e2d8] bg-[#f8faf6] px-5 py-4">
-                <div className="flex size-10 items-center justify-center rounded-full bg-[#dbe9d9] text-[#306449]">
-                  <Download size={18} />
-                </div>
-                <div>
-                  <p className="text-sm font-bold">Save Bot</p>
-                  <p className="text-xs text-[#82958a]">WhatsApp chat</p>
-                </div>
-                <div className="ml-auto flex gap-1">
-                  <span className="size-1 rounded-full bg-[#b0c1b4]" />
-                  <span className="size-1 rounded-full bg-[#b0c1b4]" />
-                  <span className="size-1 rounded-full bg-[#b0c1b4]" />
-                </div>
-              </div>
-              <div className="flex min-h-[345px] flex-col gap-4 px-4 py-6 sm:px-5">
-                <span className="self-center rounded-full bg-[#e8e8df] px-3 py-1 text-[10px] font-medium tracking-wide text-[#899389]">
-                  TODAY
-                </span>
-                <div className="max-w-[80%] self-end rounded-2xl rounded-tr-sm bg-[#d7f3cf] px-4 py-3 text-sm shadow-sm">
-                  <span className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#477454]">
-                    <Link2 size={12} /> You
-                  </span>
-                  instagram.com/reel/your-video
-                </div>
-                <div className="max-w-[80%] self-start rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-sm shadow-sm">
-                  Downloading...
-                </div>
-                <div className="w-[75%] max-w-[240px] self-start overflow-hidden rounded-2xl rounded-tl-sm bg-white shadow-sm">
-                  <div className="relative flex h-28 items-center justify-center bg-gradient-to-br from-[#a8c7a2] via-[#6b9877] to-[#254f43]">
-                    <div className="flex size-11 items-center justify-center rounded-full bg-white/90 text-[#254f43]">
-                      <Check size={22} />
-                    </div>
-                    <span className="absolute bottom-3 left-3 rounded-md bg-black/35 px-1.5 py-0.5 text-[10px] text-white">
-                      0:24
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 px-4 py-3 text-sm font-medium">
-                    <Download size={15} /> video.mp4
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 border-t border-[#e4e8de] bg-[#f8faf6] px-5 py-4">
-                <div className="flex-1 rounded-full bg-white px-4 py-2 text-xs text-[#a4b0a5]">
-                  Message
-                </div>
-                <Send size={17} className="text-[#35754f]" />
-              </div>
-            </div>
-          </div>
+          <WhatsAppDemo />
         </section>
-
-        <div className="border-y border-[#dce7da] bg-[#edf3eb] px-6 py-5 lg:px-10">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 text-sm">
-            <span className="font-semibold text-[#345a43]">
-              Made for public video links from
-            </span>
-            <span className="font-medium">Instagram</span>
-            <span className="font-medium">TikTok</span>
-            <span className="font-medium">YouTube</span>
-            <span className="text-[#607967]">
-              Some posts may be unavailable or too large to send.
-            </span>
-          </div>
-        </div>
 
         <section
           id="how-it-works"
-          className="scroll-mt-8 bg-white px-6 py-24 lg:px-10 lg:py-32"
+          className="scroll-mt-8 border-y border-[#e2e7db] bg-[#f2f4eb] px-6 py-16 lg:px-10 lg:py-20"
         >
-          <div className="mx-auto max-w-7xl">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#5b8266]">
-              How it works
-            </p>
-            <h2 className="mt-5 max-w-xl text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl">
-              Your video, back in the chat.
-            </h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#557061]">
-              A saved link still depends on the original post. Save Bot sends
-              the video file to your WhatsApp conversation, where you can find
-              it again.
-            </p>
-            <div className="mt-16 grid gap-8 md:grid-cols-3 md:gap-10">
-              {[
-                [
-                  "01",
-                  "Copy a public video link",
-                  "Instagram, TikTok or YouTube. Grab the link to the post you want.",
-                ],
-                [
-                  "02",
-                  "Send it in WhatsApp",
-                  "Paste it into your chat with Save Bot. That's the whole request.",
-                ],
-                [
-                  "03",
-                  "Get the video back",
-                  "When the download works, an MP4 arrives in the same chat.",
-                ],
-              ].map(([number, title, detail]) => (
-                <div key={number} className="border-t border-[#cbdace] pt-5">
-                  <span className="text-xs font-bold text-[#49835a]">
-                    {number}
-                  </span>
-                  <h3 className="mt-8 text-xl font-semibold tracking-tight">
-                    {title}
-                  </h3>
-                  <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#627c6b]">
-                    {detail}
-                  </p>
-                </div>
-              ))}
+          <div className="mx-auto max-w-5xl">
+            <div className="text-center">
+              <p className="text-xs font-semibold text-[#728269]">
+                How it works
+              </p>
+              <h2 className="mx-auto mt-3 max-w-xl text-3xl font-bold leading-tight tracking-[-0.045em] sm:text-4xl">
+                Copy the link. We'll take it from there.
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#647865]">
+                One setup to connect your number. After that, just send links.
+              </p>
             </div>
+            <DownloadWalkthrough />
           </div>
         </section>
 
-        <section className="px-6 py-24 lg:px-10 lg:py-32">
-          <div className="mx-auto max-w-7xl">
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#5b8266]">
-                The difference
-              </p>
-              <h2 className="mt-5 text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl">
+        <section className="px-6 py-16 lg:px-10 lg:py-20">
+          <div className="mx-auto max-w-4xl">
+            <div className="mx-auto max-w-xl text-center">
+              <h2 className="text-3xl font-bold leading-tight tracking-[-0.045em] sm:text-4xl">
                 A link is not the video.
               </h2>
-              <p className="mt-5 text-lg leading-relaxed text-[#557061]">
-                Save a link and you still need the original post. Get the MP4
-                and the file is right there in your WhatsApp chat.
+              <p className="mt-4 text-sm leading-relaxed text-[#647865]">
+                A bookmark still needs the original post. An MP4 is a file you
+                can save.
               </p>
             </div>
-            <div className="mx-auto mt-14 grid max-w-5xl overflow-hidden rounded-[1.75rem] border border-[#d9e4d8] bg-white shadow-[0_18px_50px_rgba(31,64,43,0.08)] md:grid-cols-2">
-              <div className="border-b border-[#d9e4d8] p-7 sm:p-10 md:border-b-0 md:border-r">
-                <p className="text-xs font-bold uppercase tracking-[0.13em] text-[#7d8b7f]">
+            <div className="mt-9 grid overflow-hidden rounded-2xl border border-[#dce3d4] bg-white shadow-[0_10px_30px_rgba(39,61,35,0.04)] sm:grid-cols-2">
+              <div className="border-b border-[#dce3d4] p-6 sm:border-b-0 sm:border-r">
+                <p className="text-xs font-semibold text-[#7f8c75]">
                   Save the link
                 </p>
-                <div className="mt-7 flex min-h-36 items-center rounded-2xl border border-[#e1e7df] bg-[#f8faf6] px-5 text-sm text-[#6c8273]">
-                  <Link2 size={18} className="mr-3 shrink-0" />
+                <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#e5e7de] bg-[#f8f9f3] px-3 py-4 text-[11px] text-[#7c8972]">
+                  <Link2 size={15} className="shrink-0" />
                   <span className="truncate">
                     instagram.com/reel/your-video
                   </span>
                 </div>
-                <h3 className="mt-8 text-xl font-semibold tracking-tight">
+                <h3 className="mt-5 text-base font-bold">
                   You keep the address.
                 </h3>
-                <p className="mt-3 leading-relaxed text-[#627c6b]">
+                <p className="mt-2 text-xs leading-relaxed text-[#6c7d63]">
                   Open it later and you still depend on the post being there.
                 </p>
               </div>
-              <div className="bg-[#e9f2e7] p-7 sm:p-10">
-                <p className="text-xs font-bold uppercase tracking-[0.13em] text-[#3b7850]">
+              <div className="bg-[#ecf2e3] p-6">
+                <p className="text-xs font-semibold text-[#547149]">
                   Send it to Save Bot
                 </p>
-                <div className="mt-7 flex min-h-36 items-center justify-between gap-4 rounded-2xl border border-[#cbdcc9] bg-white px-5 shadow-sm">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#e2eee0] text-[#316746]">
-                      <Download size={21} />
-                    </span>
-                    <div>
-                      <p className="font-semibold">video.mp4</p>
-                      <p className="mt-1 text-xs text-[#6b8272]">
-                        In your WhatsApp chat
-                      </p>
-                    </div>
-                  </div>
-                  <Check size={20} className="shrink-0 text-[#3d8356]" />
+                <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#d7e2c7] bg-white px-3 py-4 text-[11px] font-semibold">
+                  <Download size={15} className="shrink-0 text-[#547149]" />
+                  video.mp4
+                  <Check size={15} className="ml-auto text-[#679151]" />
                 </div>
-                <h3 className="mt-8 text-xl font-semibold tracking-tight">
-                  You get the file.
-                </h3>
-                <p className="mt-3 leading-relaxed text-[#52715e]">
-                  When the download works, the MP4 comes back to the chat where
-                  you sent the link.
+                <h3 className="mt-5 text-base font-bold">You get the file.</h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#5c7552]">
+                  A supported video comes back as an MP4, right in your chat.
                 </p>
               </div>
             </div>
@@ -310,59 +214,64 @@ export default async function Home() {
 
         <section
           id="pricing"
-          className="scroll-mt-8 border-y border-[#dce7da] bg-[#f5f5ee] px-6 py-24 lg:px-10 lg:py-32"
+          className="scroll-mt-8 px-6 pb-20 pt-4 lg:px-10 lg:pb-24"
         >
-          <div className="mx-auto max-w-7xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#5b8266]">
-              Pricing
-            </p>
-            <h2 className="mt-5 text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl">
-              Free during the private pilot.
+          <div className="mx-auto max-w-4xl text-center">
+            <h2 className="text-3xl font-bold leading-tight tracking-[-0.045em] sm:text-4xl">
+              A few videos to try. One plan to keep going.
             </h2>
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-[#557061]">
-              There is no paid plan or checkout yet. Only invited WhatsApp
-              numbers can use the bot.
+            <p className="mt-4 text-sm leading-relaxed text-[#647865]">
+              Start with {siteDetails.trialVideos} free downloads. Subscribe
+              when you want more.
             </p>
-            <div className="mx-auto mt-12 max-w-md rounded-[1.75rem] border border-[#bcd3bd] bg-white p-7 text-left shadow-[0_20px_55px_rgba(31,64,43,0.12)] sm:p-9">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xl font-semibold tracking-tight">
-                  Pilot access
-                </span>
-                <span className="rounded-full bg-[#e6f0e4] px-3 py-1 text-xs font-semibold text-[#347449]">
-                  Invite only
-                </span>
+            <div className="mx-auto mt-9 max-w-sm rounded-2xl border border-[#97ad72] bg-white p-7 text-left shadow-[0_16px_45px_rgba(67,85,44,0.10)] sm:p-8">
+              <div className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+                <Download size={19} />
+                Save Bot
               </div>
-              <div className="mt-7 flex items-end gap-2">
-                <span className="text-6xl font-semibold leading-none tracking-[-0.07em]">
-                  $0
+              <div className="mt-5 flex items-baseline gap-2">
+                <span className="text-5xl font-bold tracking-[-0.06em]">
+                  {siteDetails.monthlyPrice}
                 </span>
-                <span className="pb-1 text-sm text-[#627c6b]">
-                  while the pilot runs
-                </span>
+                <span className="text-xs text-[#73816b]">USD / month</span>
               </div>
-              <div className="my-8 h-px bg-[#d9e4d8]" />
-              <ul className="space-y-4 text-sm">
-                <li className="flex gap-3">
-                  <Check size={17} className="shrink-0 text-[#4a9661]" />
-                  Public Instagram, TikTok and YouTube links
-                </li>
-                <li className="flex gap-3">
-                  <Check size={17} className="shrink-0 text-[#4a9661]" />
-                  MP4 delivered in the same WhatsApp chat
-                </li>
-                <li className="flex gap-3">
-                  <Check size={17} className="shrink-0 text-[#4a9661]" />
-                  No payment details required
-                </li>
+              <p className="mt-2 text-sm text-[#5b7050]">
+                {siteDetails.videosPerMonth} successful videos per month.
+              </p>
+              <ul className="mt-7 space-y-3.5 text-xs leading-relaxed">
+                {[
+                  "Instagram, TikTok and YouTube public videos",
+                  "MP4 files delivered in WhatsApp",
+                  "Failed downloads don't use your allowance",
+                  "Cancel before your next renewal",
+                ].map((item) => (
+                  <li key={item} className="flex gap-2.5">
+                    <Check
+                      size={15}
+                      className="mt-0.5 shrink-0 text-[#6b9652]"
+                    />
+                    {item}
+                  </li>
+                ))}
               </ul>
-              <Button asChild className="mt-9 w-full">
+              <Button asChild className="mt-8 w-full">
                 <Link href={cta.href}>
-                  {cta.label} <ArrowRight size={16} />
+                  {cta.label}
+                  <ArrowRight size={16} />
                 </Link>
               </Button>
-              <p className="mt-4 text-center text-xs leading-relaxed text-[#6f8576]">
-                An account alone does not grant access. Your number must be
-                invited.
+              <p className="mt-3 text-center text-[10px] text-[#7a8770]">
+                {siteDetails.trialVideos} videos free. No card needed to start.
+              </p>
+              <p className="mt-4 border-t border-[#e4e8dc] pt-4 text-center text-[10px] leading-relaxed text-[#7a8770]">
+                14-day refund on your first payment.
+                <br />
+                <Link
+                  href="/refund-policy"
+                  className="underline underline-offset-2"
+                >
+                  Read the refund policy
+                </Link>
               </p>
             </div>
           </div>
@@ -370,30 +279,25 @@ export default async function Home() {
 
         <section
           id="questions"
-          className="scroll-mt-8 border-t border-[#dce7da] bg-white px-6 py-24 lg:px-10 lg:py-32"
+          className="scroll-mt-8 border-y border-[#e2e7db] bg-[#f2f4eb] px-6 py-16 lg:px-10 lg:py-20"
         >
-          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#5b8266]">
-                Questions
-              </p>
-              <h2 className="mt-5 max-w-sm text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl">
-                The details before you try it.
-              </h2>
-            </div>
-            <div className="divide-y divide-[#d4e1d4] border-y border-[#d4e1d4]">
+          <div className="mx-auto max-w-2xl">
+            <h2 className="text-center text-3xl font-bold leading-tight tracking-[-0.045em] sm:text-4xl">
+              Before you send your first link.
+            </h2>
+            <div className="mt-9 divide-y divide-[#e0e5d8] overflow-hidden rounded-2xl border border-[#e0e5d8] bg-white px-6 shadow-[0_6px_20px_rgba(39,61,35,0.03)]">
               {questions.map((item) => (
-                <details key={item.question} className="group py-6">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-lg font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
+                <details key={item.question} className="group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#567b43] [&::-webkit-details-marker]:hidden">
                     {item.question}
                     <span
                       aria-hidden="true"
-                      className="text-2xl font-normal leading-none text-[#5b8266] group-open:rotate-45"
+                      className="text-xl font-normal leading-none text-[#8a987d] group-open:rotate-45"
                     >
                       +
                     </span>
                   </summary>
-                  <p className="mt-4 max-w-xl pr-8 leading-relaxed text-[#557061]">
+                  <p className="mt-3 pr-5 text-xs leading-6 text-[#647865]">
                     {item.answer}
                   </p>
                 </details>
@@ -401,38 +305,29 @@ export default async function Home() {
             </div>
           </div>
         </section>
-
-        <section className="px-6 py-20 lg:px-10 lg:py-28">
-          <div className="mx-auto flex max-w-7xl flex-col gap-8 rounded-[2rem] bg-[#173b30] px-8 py-12 text-white sm:px-12 lg:flex-row lg:items-end lg:justify-between lg:px-16 lg:py-16">
+        <section className="px-6 py-16 lg:px-10 lg:py-20">
+          <div className="mx-auto flex max-w-5xl flex-col gap-6 rounded-2xl bg-[#173b30] px-7 py-10 text-white sm:px-10 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#a3c6a8]">
-                Private pilot
-              </p>
-              <h2 className="mt-5 max-w-xl text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl">
-                Send a link. Get the file back.
+              <h2 className="text-3xl font-bold leading-tight tracking-[-0.04em]">
+                Have a video in mind?
               </h2>
-              <p className="mt-5 max-w-lg leading-relaxed text-[#c8d9cc]">
-                Create an account, then connect your invited WhatsApp number to
-                start sending links.
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#c1d0b8]">
+                Start with a link. Save Bot sends the file back in WhatsApp.
               </p>
             </div>
             <Button
               asChild
-              className="shrink-0 bg-white text-[#173b30] hover:bg-[#eaf3e9]"
+              className="shrink-0 bg-[#dce9a5] text-[#173b30] hover:bg-[#e7f0c5]"
             >
               <Link href={cta.href}>
-                {cta.label} <ArrowUpRight size={16} />
+                {cta.label}
+                <ArrowUpRight size={16} />
               </Link>
             </Button>
           </div>
         </section>
       </main>
-      <footer className="border-t border-[#dce7da] px-6 py-7 text-sm text-[#647c6e] lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-          <span>© Save Bot</span>
-          <span>Send a link. Keep the video.</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

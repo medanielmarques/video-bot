@@ -68,7 +68,7 @@ export function PhoneLinkForm() {
           />
         </label>
         <p className="text-xs text-[#82958a]">
-          Use the number invited to the private pilot. Include the country code.
+          Include the country code. We'll confirm the number in WhatsApp.
         </p>
         {error && (
           <p role="alert" className="text-sm text-red-700">

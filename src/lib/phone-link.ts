@@ -11,7 +11,10 @@ function hashCode(code: string): string {
 export async function beginPhoneLink(userId: string, rawPhone: string) {
   const phone = normalizePhone(rawPhone);
   if (!phone || !isAllowedPhone(phone)) {
-    return { error: "This number is not in the private pilot." } as const;
+    return {
+      error:
+        "We couldn't connect this number. Check the country code or contact support.",
+    } as const;
   }
   const botNumber = normalizePhone(process.env.WHATSAPP_BOT_NUMBER ?? "");
   if (!botNumber) {

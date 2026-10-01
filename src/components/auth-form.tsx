@@ -107,8 +107,18 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </p>
         {signup && (
           <p className="mt-8 border-t border-[#dce8dc] pt-5 text-xs leading-relaxed text-[#87978b]">
-            Save Bot is in a private pilot. You can create an account, but only
-            invited WhatsApp numbers can use the bot.
+            By creating an account, you agree to our{" "}
+            <Link href="/terms" className="underline underline-offset-2">
+              terms and conditions
+            </Link>
+            . Read our{" "}
+            <Link
+              href="/privacy-policy"
+              className="underline underline-offset-2"
+            >
+              privacy policy
+            </Link>{" "}
+            for details about your data.
           </p>
         )}
       </div>

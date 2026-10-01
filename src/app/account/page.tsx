@@ -64,7 +64,7 @@ export default async function AccountPage() {
         ) : (
           <>
             <p className="mt-3 text-sm text-[#617b68]">
-              Connect your invited number before using the bot.
+              Connect your WhatsApp number before sending video links.
             </p>
             <PhoneLinkForm />
           </>
