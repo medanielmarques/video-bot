@@ -33,8 +33,8 @@ export default function TermsPage() {
       <p>
         You must be at least 18 years old or the age of majority where you live.
         Use accurate account details, connect a WhatsApp number you control and
-        keep your password secure. You are responsible for requests made through
-        your account.
+        keep access to your email or Google account secure. You are responsible
+        for requests made through your account.
       </p>
       <h2>3. Content and permitted use</h2>
       <p>

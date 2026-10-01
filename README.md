@@ -19,6 +19,11 @@ The Compose database is local only. Its default connection string is `postgres:/
 | `DATABASE_URL` | Postgres connection string. Use the Compose value locally and a managed database in production. |
 | `BETTER_AUTH_SECRET` | Random secret of at least 32 characters. |
 | `BETTER_AUTH_URL` | App origin, such as `http://localhost:3000` or the production HTTPS URL. |
+| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | Google OAuth credentials for a web application. |
+| `AUTH_GOOGLE_REDIRECT_URI` | Exact authorized redirect URI registered in Google Cloud, ending in `/api/auth/callback/google`. Defaults to the callback on `BETTER_AUTH_URL` if omitted. |
+| `RESEND_API_KEY` | Resend key with permission to send email. Server only. |
+| `RESEND_FROM_EMAIL` | Sender address on a domain verified in Resend. |
+| `RESEND_FROM_NAME` | Sender display name. Defaults to `Save Bot`. |
 | `META_API_VERSION` | Supported Graph API version, for example `v23.0`. |
 | `META_WHATSAPP_TOKEN` | Meta access token with `whatsapp_business_messaging` permission. |
 | `META_PHONE_NUMBER_ID` | WhatsApp phone number ID from the Meta API setup. |
@@ -29,6 +34,16 @@ The Compose database is local only. Its default connection string is `postgres:/
 | `YT_DLP_PATH`, `FFMPEG_PATH`, `FFPROBE_PATH` | Optional executable path overrides. Leave unset for the packaged Linux binaries. |
 
 The `.env.example` also lists `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT` for local Compose. Never put a Meta token or Better Auth secret in a `NEXT_PUBLIC_` variable.
+
+## Configure sign-in
+
+Save Bot supports Google and email magic links through Better Auth. Password sign-in and password signup are disabled. Both methods create an account if needed and send the signed-in user to `/account`. Existing users can sign in with the same email address to retain their account and connected number.
+
+In Google Cloud, configure a web OAuth client with the app origin and the exact redirect URI from `AUTH_GOOGLE_REDIRECT_URI`. For local development, use `http://localhost:3000/api/auth/callback/google`. For production, use `https://YOUR_DOMAIN/api/auth/callback/google`, and set `BETTER_AUTH_URL` to the matching app origin. Configure Google's consent screen and any test-user restrictions there.
+
+Set the Resend variables and verify the sender's domain in Resend. Magic links expire after 10 minutes, work once, and are stored as hashes. Delivery failures stay on the form with a retry message. Email requests and verification use Better Auth's rate limits. Do not enable click tracking for authentication emails. Keep all Google and Resend credentials on the server.
+
+Accounts created with the old password flow may have an unverified email. Sign in with an email link first to verify ownership before linking Google. No account or phone-link migration is required. The existing Better Auth verification table stores magic links and OAuth state.
 
 ## Configure WhatsApp
 
@@ -42,7 +57,7 @@ The bot accepts HTTPS links from Instagram, TikTok, YouTube, and `youtu.be` at t
 
 ## Checks
 
-Run `bun run lint`, `bun run typecheck`, `bun run test`, and `bun run build`. With local Postgres running and migrations applied, run `bun run test:integration` as well. The integration test covers account creation, number verification, message deduplication, a local video download, and temporary file cleanup.
+Run `bunx biome check`, `bun run typecheck`, `bun run test`, and `bun run build`. With local Postgres running and migrations applied, run `bun run test:integration` as well. The integration tests cover magic-link account creation and sessions, token reuse and expiry, Google OAuth initiation, number verification, message deduplication, a local video download, and temporary file cleanup. Email delivery is mocked in tests.
 
 ## Deploy
 

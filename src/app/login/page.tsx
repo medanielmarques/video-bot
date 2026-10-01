@@ -3,6 +3,12 @@ import { AuthPage } from "@/components/auth-page";
 
 export const metadata: Metadata = { title: "Sign in | Save Bot" };
 
-export default function LoginPage() {
-  return <AuthPage mode="login" />;
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { error } = await searchParams;
+  return (
+    <AuthPage
+      mode="login"
+      errorCode={typeof error === "string" ? error : undefined}
+    />
+  );
 }

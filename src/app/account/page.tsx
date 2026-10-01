@@ -32,7 +32,9 @@ export default async function AccountPage() {
           Your account
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-          Hi, {session.user.name}.
+          {session.user.name
+            ? `Hi, ${session.user.name}.`
+            : "Welcome to Save Bot."}
         </h1>
         <p className="mt-3 text-sm text-[#718579]">{session.user.email}</p>
       </div>

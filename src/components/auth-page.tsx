@@ -3,7 +3,13 @@ import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { WhatsAppDemo } from "@/components/landing-demo";
 
-export function AuthPage({ mode }: { mode: "login" | "signup" }) {
+export function AuthPage({
+  mode,
+  errorCode,
+}: {
+  mode: "login" | "signup";
+  errorCode?: string;
+}) {
   return (
     <main className="grid min-h-svh lg:grid-cols-[0.95fr_1.05fr]">
       <section className="flex min-h-svh flex-col px-6 py-7 sm:px-12 lg:px-12 xl:px-20">
@@ -17,7 +23,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
           Save Bot
         </Link>
         <div className="flex flex-1 items-center justify-center py-12 sm:py-16">
-          <AuthForm mode={mode} />
+          <AuthForm mode={mode} errorCode={errorCode} />
         </div>
         <nav
           aria-label="Legal links"

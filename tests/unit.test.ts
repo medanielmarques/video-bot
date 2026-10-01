@@ -3,12 +3,71 @@ import { createHmac } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { sendMagicLinkEmail } from "../src/lib/auth-email";
 import { extractVideoUrl } from "../src/lib/video/url";
 import { sendVideo } from "../src/lib/whatsapp/client";
 import {
   parseIncomingMessages,
   verifyWebhookSignature,
 } from "../src/lib/whatsapp/webhook";
+
+test("sends a sign-in email through Resend and does not hide delivery failures", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalKey = process.env.RESEND_API_KEY;
+  const originalFrom = process.env.RESEND_FROM_EMAIL;
+  const originalName = process.env.RESEND_FROM_NAME;
+  process.env.RESEND_API_KEY = "test-resend-key";
+  process.env.RESEND_FROM_EMAIL = "signin@example.com";
+  process.env.RESEND_FROM_NAME = "Save Bot";
+  const url =
+    "https://savebot.example/api/auth/magic-link/verify?token=test-token&callbackURL=%2Faccount";
+  try {
+    let payload: Record<string, unknown> | undefined;
+    globalThis.fetch = (async (input, init) => {
+      expect(String(input)).toBe("https://api.resend.com/emails");
+      expect(new Headers(init?.headers).get("Authorization")).toBe(
+        "Bearer test-resend-key",
+      );
+      payload = JSON.parse(String(init?.body));
+      return Response.json({ id: "email-test" });
+    }) as typeof fetch;
+    await sendMagicLinkEmail({ email: "reader@example.com", url });
+    expect(payload?.from).toBe("Save Bot <signin@example.com>");
+    expect(payload?.to).toEqual(["reader@example.com"]);
+    expect(payload?.text).toContain(url);
+    expect(payload?.html).toContain("&amp;callbackURL=");
+    expect(payload?.text).toContain("10 minutes");
+
+    globalThis.fetch = (async () =>
+      Response.json(
+        { message: "Provider detail containing a private token" },
+        { status: 422 },
+      )) as unknown as typeof fetch;
+    await expect(
+      sendMagicLinkEmail({ email: "reader@example.com", url }),
+    ).rejects.toThrow("We couldn't send your sign-in link");
+    globalThis.fetch = (async () => {
+      throw new Error("Network failure");
+    }) as unknown as typeof fetch;
+    await expect(
+      sendMagicLinkEmail({ email: "reader@example.com", url }),
+    ).rejects.toThrow("We couldn't send your sign-in link");
+    delete process.env.RESEND_API_KEY;
+    await expect(
+      sendMagicLinkEmail({ email: "reader@example.com", url }),
+    ).rejects.toThrow("We couldn't send your sign-in link");
+  } finally {
+    globalThis.fetch = originalFetch;
+    for (const [key, value] of Object.entries({
+      RESEND_API_KEY: originalKey,
+      RESEND_FROM_EMAIL: originalFrom,
+      RESEND_FROM_NAME: originalName,
+    })) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
 
 test("accepts supported public URL hosts and rejects lookalikes", () => {
   expect(extractVideoUrl("See https://www.instagram.com/reel/abc123/")).toBe(

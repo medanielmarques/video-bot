@@ -15,8 +15,9 @@ export default function PrivacyPage() {
       <h2>Information we process</h2>
       <ul>
         <li>
-          Account information, including your name, email address, protected
-          password record and authentication sessions.
+          Account information, including your email address and authentication
+          sessions. If you sign in with Google, we also receive your name,
+          profile image and Google account identifier.
         </li>
         <li>
           Your WhatsApp number and the verification information used to connect
@@ -45,6 +46,12 @@ export default function PrivacyPage() {
         Where applicable law requires consent, we ask for it separately.
       </p>
       <h2>Videos and third-party services</h2>
+      <p>
+        Resend processes your email address and sign-in email to deliver a magic
+        link. If you choose Google sign-in, Google handles authentication under
+        its own privacy policy. We use the returned account information to sign
+        you in. We do not request access to your inbox or Google Drive.
+      </p>
       <p>
         We download videos to temporary storage for processing and remove
         working files when processing completes. Save Bot is not a permanent
